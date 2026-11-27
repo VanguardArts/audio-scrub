@@ -1,5 +1,5 @@
 {
-  description = "metascrub — byte-safe audio metadata hygiene (CLI + GUI)";
+  description = "audio-scrub — byte-safe audio metadata hygiene (CLI + GUI)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -13,10 +13,10 @@
       in
       {
         packages.default = pkgs.callPackage ./default.nix { };
-        packages.metascrub = self.packages.${system}.default;
+        packages.audio-scrub = self.packages.${system}.default;
         apps.default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/metascrub";
+          program = "${self.packages.${system}.default}/bin/audio-scrub";
         };
       });
 }

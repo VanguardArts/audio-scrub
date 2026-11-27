@@ -45,11 +45,11 @@ def app_icon(size: int = 128) -> QIcon:
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(f"metascrub {__version__}")
+        self.setWindowTitle(f"Audio Scrub {__version__}")
         self.setWindowIcon(app_icon())
         self.resize(1180, 780)
 
-        self._settings = QSettings("metascrub", "metascrub")
+        self._settings = QSettings("audio-scrub", "audio-scrub")
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
         self.icon_lbl = QLabel()
         self.icon_lbl.setObjectName("appIcon")
         self.icon_lbl.setPixmap(app_icon(30).pixmap(30, 30))
-        title = QLabel("metascrub")
+        title = QLabel("Audio Scrub")
         title.setObjectName("appTitle")
         subtitle = QLabel("byte-safe audio metadata hygiene")
         subtitle.setStyleSheet("color: #54647a;")

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Uninstall metascrub (portable install only).
+# Uninstall audio-scrub (portable install only).
 set -euo pipefail
 
 PREFIX="${PREFIX:-$HOME/.local}"
-LIBDIR="$PREFIX/lib/metascrub"
+LIBDIR="$PREFIX/lib/audio-scrub"
 
 rm -rf "$LIBDIR"
-rm -f "$PREFIX/bin/metascrub" "$PREFIX/bin/metascrub-gui"
-rm -f "$PREFIX/share/applications/metascrub.desktop"
-rm -f "$PREFIX/share/icons/hicolor/scalable/apps/metascrub.svg"
+rm -f "$PREFIX/bin/audio-scrub" "$PREFIX/bin/audio-scrub-gui"
+rm -f "$PREFIX/share/applications/audio-scrub.desktop"
+rm -f "$PREFIX/share/icons/hicolor/scalable/apps/audio-scrub.svg"
 for sz in 16 24 32 48 64 96 128 256 512; do
-    rm -f "$PREFIX/share/icons/hicolor/${sz}x${sz}/apps/metascrub.png"
+    rm -f "$PREFIX/share/icons/hicolor/${sz}x${sz}/apps/audio-scrub.png"
 done
 
-echo "✔ metascrub uninstalled from $PREFIX"
+echo "✔ audio-scrub uninstalled from $PREFIX"

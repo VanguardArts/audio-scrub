@@ -16,8 +16,8 @@ flatpak:
 
 cli-gui:
 	python -m pip install --upgrade pip pyinstaller
-	pyinstaller --onefile --name metascrub-cli packaging/cli_main.py
-	pyinstaller --onefile --windowed --name metascrub-gui packaging/gui_main.py
+	pyinstaller --onefile --name audio-scrub-cli packaging/cli_main.py
+	pyinstaller --onefile --windowed --name audio-scrub-gui packaging/gui_main.py
 
 install:
 	./install.sh

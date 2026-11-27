@@ -1,5 +1,5 @@
-# metascrub policy example — the "strip AI-service fingerprints, apply label
-# credits, clean titles" setup. Load with:  metascrub clean <path> --policy policy.yaml
+# Audio Scrub policy example — the "strip AI-service fingerprints, apply label
+# credits, clean titles" setup. Load with:  audio-scrub clean <path> --policy policy.yaml
 credits:
   artist: Example Artist
   album_artist: Example Artist

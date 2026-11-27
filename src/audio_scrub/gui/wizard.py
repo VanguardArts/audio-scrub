@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (
 from .theme import palette
 
 PAGES = [
-    ("Welcome to metascrub",
-     "<b>metascrub</b> scrubs audio metadata - generator comments, lyric "
+    ("Welcome to Audio Scrub",
+     "<b>Audio Scrub</b> scrubs audio metadata - generator comments, lyric "
      "dumps, C2PA manifests, origin URLs, encoder fingerprints, cover art - "
      "and applies your own clean credits.<br><br>"
      "It <b>never re-encodes audio</b>: writes are atomic and the audio "
@@ -56,15 +56,15 @@ PAGES = [
     ("4 · Verify",
      "<b>Verify</b> proves nothing revealing remains - a green badge means "
      "the folder is clean.<br><br>"
-     "Automation tip: <i>metascrub verify &lt;folder&gt;</i> exits 1 if any "
+     "Automation tip: <i>audio-scrub verify &lt;folder&gt;</i> exits 1 if any "
      "provenance signature is left, which makes it a handy CI gate."),
     ("You're all set",
      "Reopen this tutorial anytime via the <b>Tutorial</b> button at the "
      "bottom of the sidebar.<br><br>"
      "CLI quick reference:<br>"
-     "<i>metascrub scan &lt;folder&gt;</i><br>"
-     "<i>metascrub clean &lt;folder&gt; --policy policy.yaml --apply</i><br>"
-     "<i>metascrub verify &lt;folder&gt;</i><br><br>"
+     "<i>audio-scrub scan &lt;folder&gt;</i><br>"
+     "<i>audio-scrub clean &lt;folder&gt; --policy policy.yaml --apply</i><br>"
+     "<i>audio-scrub verify &lt;folder&gt;</i><br><br>"
      "Happy scrubbing!"),
 ]
 
@@ -72,7 +72,7 @@ PAGES = [
 class TutorialDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("metascrub tutorial")
+        self.setWindowTitle("Audio Scrub tutorial")
         self.setModal(True)
         self.resize(640, 440)
         self._page = 0

@@ -1,6 +1,6 @@
 from mutagen.id3 import ID3
 
-from metascrub.cli import main
+from audio_scrub.cli import main
 
 from conftest import build_wav_bytes, make_mp3, make_wav
 
@@ -89,8 +89,8 @@ def test_policy_file_plus_cli_override(tmp_path):
     assert str(tags["TDRC"].text[0]) == "2026"    # from policy file
 def test_single_file_root(tmp_path):
     from conftest import make_mp3
-    from metascrub.scanner import scan
-    from metascrub.policy import Policy
+    from audio_scrub.scanner import scan
+    from audio_scrub.policy import Policy
 
     f = make_mp3(tmp_path / "one.mp3")
     by_dir = scan(str(tmp_path), Policy())

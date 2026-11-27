@@ -1,8 +1,8 @@
-"""Policy: what metascrub strips, what it sets, and how it derives values.
+"""Policy: what audio-scrub strips, what it sets, and how it derives values.
 
 A Policy can be loaded from a YAML or JSON file (``--policy``) and then
 overridden by CLI flags. Every field has a sane default so a bare
-``metascrub clean <path> --apply`` does something sensible.
+``audio-scrub clean <path> --apply`` does something sensible.
 """
 from __future__ import annotations
 
@@ -108,7 +108,7 @@ class Policy:
                 import yaml  # soft dependency
             except ImportError as exc:  # pragma: no cover
                 raise RuntimeError(
-                    "YAML policies need PyYAML: pip install metascrub[yaml]"
+                    "YAML policies need PyYAML: pip install audio-scrub[yaml]"
                 ) from exc
             return cls.from_dict(yaml.safe_load(text))
         return cls.from_dict(json.loads(text))

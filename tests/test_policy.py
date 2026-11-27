@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from metascrub.policy import Credits, Policy
+from audio_scrub.policy import Credits, Policy
 
 
 def test_album_only_under_release_subdir():
@@ -67,7 +67,7 @@ def test_signatures_include_extras():
     assert "aiuser42" in p.signatures()
     assert "suno" in p.signatures()
 def test_remove_unset_credits_serialization():
-    from metascrub.policy import Policy
+    from audio_scrub.policy import Policy
 
     p = Policy()
     assert p.remove_unset_credits is False

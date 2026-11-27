@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=metascrub
+Name=Audio Scrub
 GenericName=Audio metadata cleaner
 Comment=Byte-safe audio metadata hygiene
-Exec=metascrub-gui
-Icon=metascrub
+Exec=audio-scrub-gui
+Icon=audio-scrub
 Terminal=false
 Categories=Utility;AudioVideo;Audio;
 Keywords=metadata;audio;tags;privacy;

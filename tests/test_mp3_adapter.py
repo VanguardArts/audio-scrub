@@ -1,8 +1,8 @@
 from mutagen.id3 import ID3
 
-from metascrub.formats import Derived
-from metascrub.formats.mp3 import MP3Adapter
-from metascrub.policy import Credits, Policy
+from audio_scrub.formats import Derived
+from audio_scrub.formats.mp3 import MP3Adapter
+from audio_scrub.policy import Credits, Policy
 
 
 def policy():
@@ -81,8 +81,8 @@ def test_tagless_mp3_gets_a_fresh_tag(tmp_path):
     assert "TALB" not in tags  # not under RELEASES
 def test_evict_unset_credits(tmp_path):
     from conftest import make_mp3
-    from metascrub.scanner import clean
-    from metascrub.policy import Policy
+    from audio_scrub.scanner import clean
+    from audio_scrub.policy import Policy
 
     f = make_mp3(tmp_path / "a.mp3")
     clean(str(tmp_path), Policy(), dry_run=False)
@@ -98,8 +98,8 @@ def test_evict_unset_credits(tmp_path):
 
 
 def test_signature_flag_on_scan(mp3_dirty):
-    from metascrub.scanner import scan
-    from metascrub.policy import Policy
+    from audio_scrub.scanner import scan
+    from audio_scrub.policy import Policy
 
     pol = Policy()
     pol.extra_signatures = ["aiuser42"]

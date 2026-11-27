@@ -30,7 +30,7 @@ DEFAULT_STRIP_RIFF_CHUNKS = ["C2PA"]
 # RIFF LIST INFO sub-codes removed by default (comment + software fingerprint).
 DEFAULT_STRIP_RIFF_INFO = ["ICMT", "ISFT"]
 
-# Case-insensitive substrings searched by `metascrub verify`. These are
+# Case-insensitive substrings searched by `audio-scrub verify`. These are
 # signatures of AI generation services, content-provenance manifests and
 # converter fingerprints. Add your own via policy `extra_signatures`.
 DEFAULT_SIGNATURES = [

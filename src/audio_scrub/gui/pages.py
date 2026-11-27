@@ -181,7 +181,7 @@ class _BusyPage(QWidget):
 
     def _fail(self, msg, buttons, progress):
         self._finish(buttons, progress)
-        QMessageBox.critical(self, "metascrub", f"Operation failed:\n{msg}")
+        QMessageBox.critical(self, "Audio Scrub", f"Operation failed:\n{msg}")
 
 
 # --------------------------------------------------------------------------
@@ -249,7 +249,7 @@ class ScanPage(_BusyPage):
     def run_scan(self):
         root = self.root()
         if not root:
-            QMessageBox.warning(self, "metascrub", "Choose a folder first.")
+            QMessageBox.warning(self, "Audio Scrub", "Choose a folder first.")
             return
         if self._worker and self._worker.isRunning():
             return
@@ -284,7 +284,7 @@ class ScanPage(_BusyPage):
         flagged = sum(1 for r in files for e in r.entries if e.action == "flag")
 
         box = QMessageBox(self)
-        box.setWindowTitle("metascrub — Auto-clean")
+        box.setWindowTitle("Audio Scrub — Auto-clean")
         box.setIcon(QMessageBox.Question)
         box.setText(f"Auto-clean {len(files)} file(s)?")
         box.setInformativeText(
@@ -315,7 +315,7 @@ class ScanPage(_BusyPage):
         treated = [r for r in results if not r.skipped and not r.error]
         if errors:
             QMessageBox.warning(
-                self, "metascrub — Auto-clean",
+                self, "Audio Scrub — Auto-clean",
                 "Finished with %d error(s):\n%s" % (
                     len(errors),
                     "\n".join(f"{r.path}: {r.error}" for r in errors[:10])))
@@ -497,7 +497,7 @@ class CleanPage(_BusyPage):
         try:
             self.load_policy(Policy.load(path))
         except Exception as exc:
-            QMessageBox.critical(self, "metascrub", f"Could not load policy:\n{exc}")
+            QMessageBox.critical(self, "Audio Scrub", f"Could not load policy:\n{exc}")
 
     def save_policy_dialog(self):
         path, flt = QFileDialog.getSaveFileName(
@@ -514,13 +514,13 @@ class CleanPage(_BusyPage):
             with open(path, "w", encoding="utf-8") as fh:
                 fh.write(text)
         except Exception as exc:
-            QMessageBox.critical(self, "metascrub", f"Could not save policy:\n{exc}")
+            QMessageBox.critical(self, "Audio Scrub", f"Could not save policy:\n{exc}")
 
     # -- running ---------------------------------------------------------
     def run_clean(self, dry_run: bool):
         root = self.root()
         if not root:
-            QMessageBox.warning(self, "metascrub", "Choose a folder first.")
+            QMessageBox.warning(self, "Audio Scrub", "Choose a folder first.")
             return
         worker = Worker(scanner.clean, root, self.build_policy(), dry_run=dry_run)
         worker.done.connect(lambda results: self._on_results(results, dry_run))
@@ -528,7 +528,7 @@ class CleanPage(_BusyPage):
 
     def _confirm_apply(self):
         box = QMessageBox(self)
-        box.setWindowTitle("metascrub")
+        box.setWindowTitle("Audio Scrub")
         box.setIcon(QMessageBox.Warning)
         box.setText("Rewrite metadata in place for the selected folder?")
         box.setInformativeText(
@@ -592,7 +592,7 @@ class VerifyPage(_BusyPage):
     def run_verify(self):
         root = self.root()
         if not root:
-            QMessageBox.warning(self, "metascrub", "Choose a folder first.")
+            QMessageBox.warning(self, "Audio Scrub", "Choose a folder first.")
             return
         policy = Policy()
         policy.extra_signatures.extend(

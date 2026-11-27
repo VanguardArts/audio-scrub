@@ -1,8 +1,8 @@
-"""metascrub command line interface.
+"""Audio Scrub command line interface.
 
-  metascrub scan   <path>                 Show every embedded tag/chunk.
-  metascrub clean  <path> [--apply]       Strip provenance + apply credits.
-  metascrub verify <path>                 Exit 1 if any provenance signature remains.
+  audio-scrub scan   <path>                 Show every embedded tag/chunk.
+  audio-scrub clean  <path> [--apply]       Strip provenance + apply credits.
+  audio-scrub verify <path>                 Exit 1 if any provenance signature remains.
 
 `clean` is a dry run unless --apply is passed. Policies (YAML/JSON) set credits
 and rules once; CLI flags override them.
@@ -43,7 +43,7 @@ def _add_credit_flags(p: argparse.ArgumentParser):
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="metascrub",
+        prog="audio-scrub",
         description="Byte-safe audio metadata hygiene: inspect, strip provenance, "
                     "re-tag credits, clean titles. Never re-encodes audio.",
     )

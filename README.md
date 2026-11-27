@@ -1,11 +1,11 @@
-# metascrub
+# Audio Scrub
 
 **Byte-safe audio metadata hygiene.** Inspect what a folder of audio files is
 really carrying, strip provenance and junk metadata (comments, lyrics, origin
 URLs, C2PA manifests, encoder fingerprints, cover art), apply clean uniform
 credits, and normalize titles — **without ever re-encoding your audio.**
 
-metascrub is dry-run by default, atomic when it writes, and verifies the audio
+audio-scrub is dry-run by default, atomic when it writes, and verifies the audio
 payload is byte-identical after every rewrite.
 
 ## Why
@@ -16,7 +16,7 @@ C2PA content-provenance manifests, container-origin markers, encoder strings,
 embedded thumbnails. General tag editors ignore half of it — especially the
 `C2PA` chunk that now ships inside **WAV** files.
 
-metascrub is built around a simple loop:
+audio-scrub is built around a simple loop:
 
 ```
 scan  →  see everything that's embedded, with predicted actions
@@ -29,17 +29,17 @@ verify → prove nothing revealing remains (exit 1 if it does — CI-friendly)
 ### Installers (no Python needed)
 
 Grab the package for your platform from
-[Releases](https://github.com/VanguardArts/metascrub/releases):
+[Releases](https://github.com/VanguardArts/audio-scrub/releases):
 
 | Platform | Package | Contains |
 |----------|---------|----------|
-| Windows  | `metascrub-setup-windows.exe` — Inno Setup wizard | GUI + CLI |
-| macOS    | `metascrub-gui-macos.dmg` — drag to Applications | GUI app |
-| Linux    | `metascrub_<version>_amd64.deb` — `sudo dpkg -i …` | GUI + CLI |
-| Linux    | `metascrub-gui-linux.AppImage` — portable, any distro | GUI |
+| Windows  | `audio-scrub-setup-windows.exe` — Inno Setup wizard | GUI + CLI |
+| macOS    | `audio-scrub-gui-macos.dmg` — drag to Applications | GUI app |
+| Linux    | `audio-scrub_<version>_amd64.deb` — `sudo dpkg -i …` | GUI + CLI |
+| Linux    | `audio-scrub-gui-linux.AppImage` — portable, any distro | GUI |
 
-Portable CLI-only archives (`metascrub-cli-{linux,macos}.tar.gz`,
-`metascrub-cli-windows.zip`) are attached to the release as well.
+Portable CLI-only archives (`audio-scrub-cli-{linux,macos}.tar.gz`,
+`audio-scrub-cli-windows.zip`) are attached to the release as well.
 
 ### Linux distro packages
 
@@ -47,10 +47,10 @@ Native (noarch) packages are also available for every major distro family:
 
 | Distro family | Format | Install |
 |---|---|---|
-| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install metascrub-*.rpm` |
-| Arch / Manjaro | `PKGBUILD` | `pacman -U metascrub-*.pkg.tar.zst` |
-| NixOS / Nix | flake | `nix profile install github:VanguardArts/metascrub` |
-| Any distro | Flatpak | `flatpak install com.vanguardarts.Metascrub` |
+| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install audio-scrub-*.rpm` |
+| Arch / Manjaro | `PKGBUILD` | `pacman -U audio-scrub-*.pkg.tar.zst` |
+| NixOS / Nix | flake | `nix profile install github:VanguardArts/audio-scrub` |
+| Any distro | Flatpak | `flatpak install com.vanguardarts.AudioScrub` |
 | Any Linux (no root) | portable | `./install.sh` (installs to `~/.local`) |
 
 Build them from source with `make rpm`, `make flatpak`, or `make icons` (see `Makefile`).
@@ -58,7 +58,7 @@ Build them from source with `make rpm`, `make flatpak`, or `make icons` (see `Ma
 The packages are unsigned, so Windows SmartScreen and macOS Gatekeeper will
 warn on first run. On Windows choose **More info → Run anyway**; on macOS
 right-click the app → **Open** (or run
-`xattr -d com.apple.quarantine metascrub-gui.app`).
+`xattr -d com.apple.quarantine audio-scrub-gui.app`).
 
 ### From source (pip)
 
@@ -74,10 +74,10 @@ YAML policies additionally need `pip install .[yaml]`.
 
 ```bash
 # 1. See what's inside
-metascrub scan ~/Music/releases
+audio-scrub scan ~/Music/releases
 
 # 2. Preview a cleanup (no files touched)
-metascrub clean ~/Music/releases \
+audio-scrub clean ~/Music/releases \
   --artist "Example Artist" \
   --composer "Jane Doe" \
   --label "Example Records" \
@@ -87,10 +87,10 @@ metascrub clean ~/Music/releases \
   --label-prefix "Example Records - "
 
 # 3. Apply
-metascrub clean ~/Music/releases --policy policy.yaml --apply
+audio-scrub clean ~/Music/releases --policy policy.yaml --apply
 
 # 4. Verify (exit code 0 = clean, 1 = traces remain)
-metascrub verify ~/Music/releases
+audio-scrub verify ~/Music/releases
 ```
 
 `--release-subdir RELEASES` applies the album tag only to files under
@@ -103,7 +103,7 @@ A dark-themed desktop app wraps the same engine:
 
 ```bash
 pip install .[gui]
-metascrub-gui          # or: python -m metascrub.gui
+audio-scrub-gui          # or: python -m audio_scrub.gui
 ```
 
 ![Scan view](docs/screenshot-scan.png)
@@ -197,7 +197,7 @@ entirely instead of being flagged.
   `C2PA` provenance chunk most tools miss.
 * `fmt `, `data` and unknown chunks are copied **byte-for-byte**; audio is
   never transcoded.
-* Writes are atomic (`*.metascrub.tmp` → rename), and after every write the
+* Writes are atomic (`*.audio-scrub.tmp` → rename), and after every write the
   audio chunks are re-hashed and compared to the original. On any mismatch the
   original file is left untouched.
 * RIFF INFO has no `label`/`composer` field — the production credit goes to
@@ -223,7 +223,7 @@ entirely instead of being flagged.
 
 ## A note on responsible use
 
-metascrub is a metadata hygiene/privacy tool: it removes personal info, service
+audio-scrub is a metadata hygiene/privacy tool: it removes personal info, service
 fingerprints and junk from files you own, and applies your own credits. Be aware
 that some distributors and jurisdictions increasingly require disclosure of
 AI-generated content, and removing provenance metadata does not by itself change
@@ -231,7 +231,7 @@ the copyright status of a work. You are responsible for how you use it.
 
 ## License
 
-MIT © 2026 metascrub contributors.
+MIT © 2026 audio-scrub contributors.
 
 ## Vanguard Arts
 

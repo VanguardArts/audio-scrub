@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=metascrub
+Name=Audio Scrub
 Comment=Byte-safe audio metadata hygiene
-Exec=metascrub-gui
-Icon=com.vanguardarts.Metascrub
+Exec=audio-scrub-gui
+Icon=com.vanguardarts.AudioScrub
 Terminal=false
 Categories=AudioVideo;Audio;Utility;

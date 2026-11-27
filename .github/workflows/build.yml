@@ -71,19 +71,19 @@ jobs:
 
       - name: Build CLI binary
         run: |
-          pyinstaller --onefile --name metascrub-cli packaging/cli_main.py
+          pyinstaller --onefile --name audio-scrub-cli packaging/cli_main.py
 
       - name: Build GUI app
         run: |
-          pyinstaller --onefile --windowed --name metascrub-gui packaging/gui_main.py
+          pyinstaller --onefile --windowed --name audio-scrub-gui packaging/gui_main.py
 
       # ---------------- Linux: .deb + AppImage + CLI tarball -------------
       - name: Render icon PNG (linux)
         if: matrix.platform == 'linux'
         run: |
           sudo apt-get update && sudo apt-get install -y librsvg2-bin
-          rsvg-convert -w 256 -h 256 src/metascrub/gui/assets/icon.svg \
-            -o dist/metascrub.png
+          rsvg-convert -w 256 -h 256 src/audio_scrub/gui/assets/icon.svg \
+            -o dist/audio-scrub.png
 
       - name: Package .deb (linux)
         if: matrix.platform == 'linux'
@@ -103,7 +103,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           cd dist
-          tar czf ../metascrub-cli-${{ matrix.platform }}.tar.gz metascrub-cli
+          tar czf ../audio-scrub-cli-${{ matrix.platform }}.tar.gz audio-scrub-cli
 
       # ---------------- macOS: .dmg --------------------------------------
       - name: Package .dmg (macos)
@@ -121,12 +121,12 @@ jobs:
         shell: pwsh
         run: |
           $ver = ${env:GITHUB_REF_NAME}.TrimStart('v')
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver packaging\metascrub.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=$ver packaging\audio-scrub.iss
 
       - name: Package CLI zip (windows)
         if: matrix.platform == 'windows'
         shell: pwsh
-        run: Compress-Archive dist/metascrub-cli.exe metascrub-cli-windows.zip
+        run: Compress-Archive dist/audio-scrub-cli.exe audio-scrub-cli-windows.zip
 
       # Stage everything into one flat dir: upload-artifact preserves the
       # directory structure relative to the least common ancestor of the
@@ -136,27 +136,27 @@ jobs:
         if: matrix.platform == 'linux'
         run: |
           mkdir -p artifacts
-          mv dist/metascrub_*_amd64.deb dist/metascrub-gui-linux.AppImage artifacts/
-          mv metascrub-cli-linux.tar.gz artifacts/
+          mv dist/audio-scrub_*_amd64.deb dist/audio-scrub-gui-linux.AppImage artifacts/
+          mv audio-scrub-cli-linux.tar.gz artifacts/
 
       - name: Stage release files (macos)
         if: matrix.platform == 'macos'
         run: |
           mkdir -p artifacts
-          mv dist/metascrub-gui-macos.dmg artifacts/
-          mv metascrub-cli-macos.tar.gz artifacts/
+          mv dist/audio-scrub-gui-macos.dmg artifacts/
+          mv audio-scrub-cli-macos.tar.gz artifacts/
 
       - name: Stage release files (windows)
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Move-Item dist/metascrub-setup-windows.exe artifacts/
-          Move-Item metascrub-cli-windows.zip artifacts/
+          Move-Item dist/audio-scrub-setup-windows.exe artifacts/
+          Move-Item audio-scrub-cli-windows.zip artifacts/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: metascrub-${{ matrix.platform }}
+          name: audio-scrub-${{ matrix.platform }}
           path: artifacts/*
 
   release:
@@ -174,18 +174,18 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: metascrub-*
+          pattern: audio-scrub-*
           merge-multiple: true
 
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            metascrub-setup-windows.exe
-            metascrub-cli-windows.zip
-            metascrub-gui-macos.dmg
-            metascrub-cli-macos.tar.gz
-            metascrub-gui-linux.AppImage
-            metascrub_*_amd64.deb
-            metascrub-cli-linux.tar.gz
+            audio-scrub-setup-windows.exe
+            audio-scrub-cli-windows.zip
+            audio-scrub-gui-macos.dmg
+            audio-scrub-cli-macos.tar.gz
+            audio-scrub-gui-linux.AppImage
+            audio-scrub_*_amd64.deb
+            audio-scrub-cli-linux.tar.gz
             build/rpm/RPMS/noarch/*.rpm
           generate_release_notes: true

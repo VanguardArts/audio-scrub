@@ -1,4 +1,4 @@
-"""GUI entry point:  metascrub-gui  (or:  python -m metascrub.gui)."""
+"""GUI entry point:  audio-scrub-gui  (or:  python -m audio_scrub.gui)."""
 from __future__ import annotations
 
 import sys
@@ -9,7 +9,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         from PySide6.QtWidgets import QApplication
     except ImportError:
-        print("The metascrub GUI needs PySide6:  pip install metascrub[gui]",
+        print("The audio-scrub GUI needs PySide6:  pip install audio-scrub[gui]",
               file=sys.stderr)
         return 2
 
@@ -20,10 +20,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     from .theme import DEFAULT_THEME, apply_theme
 
     app = QApplication(argv if argv is not None else sys.argv)
-    app.setApplicationName("metascrub")
+    app.setApplicationName("Audio Scrub")
     app.setApplicationVersion(__version__)
-    app.setOrganizationName("metascrub")
-    saved_theme = QSettings("metascrub", "metascrub").value(
+    app.setOrganizationName("audio-scrub")
+    saved_theme = QSettings("audio-scrub", "audio-scrub").value(
         "theme", DEFAULT_THEME)
     apply_theme(app, saved_theme)
     app.setWindowIcon(app_icon())

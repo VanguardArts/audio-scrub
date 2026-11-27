@@ -1,4 +1,4 @@
-from metascrub.titles import TitleRules
+from audio_scrub.titles import TitleRules
 
 
 def rule(**kw):

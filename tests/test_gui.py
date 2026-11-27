@@ -9,12 +9,12 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtWidgets import QApplication
 
-from metascrub.report import FileResult, TagEntry
+from audio_scrub.report import FileResult, TagEntry
 
 
 @pytest.fixture(scope="session")
 def qapp():
-    app = QApplication.instance() or QApplication(["metascrub-test"])
+    app = QApplication.instance() or QApplication(["audio-scrub-test"])
     yield app
     # Teardown hygiene: close windows + flush deferred deletes so Qt has
     # less work (and less to trip over) at interpreter exit.
@@ -41,7 +41,7 @@ def _widget_cleanup(qapp):
 
 
 def test_main_window_builds_and_navigates(qapp):
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui.main_window import MainWindow
     w = MainWindow()
     assert w.stack.count() == 3
     for i, btn in enumerate(w.nav_buttons):
@@ -51,7 +51,7 @@ def test_main_window_builds_and_navigates(qapp):
 
 
 def test_clean_page_policy_roundtrip(qapp):
-    from metascrub.gui.pages import CleanPage
+    from audio_scrub.gui.pages import CleanPage
     page = CleanPage(lambda: "/tmp")
     page.artist.setText("Example Artist")
     page.composer.setText("Jane Doe")
@@ -81,7 +81,7 @@ def test_clean_page_policy_roundtrip(qapp):
 
 
 def test_clean_page_empty_fields_become_none(qapp):
-    from metascrub.gui.pages import CleanPage
+    from audio_scrub.gui.pages import CleanPage
     p = CleanPage(lambda: "/tmp").build_policy()
     assert p.credits.artist is None
     assert p.credits.album is None
@@ -89,7 +89,7 @@ def test_clean_page_empty_fields_become_none(qapp):
 
 
 def test_results_table_populates_and_filters(qapp):
-    from metascrub.gui.pages import ScanPage
+    from audio_scrub.gui.pages import ScanPage
     page = ScanPage(lambda: "/tmp")
     results = [
         FileResult(path="a.mp3", format="mp3", entries=[
@@ -114,7 +114,7 @@ def test_results_table_populates_and_filters(qapp):
 
 
 def test_verify_badge_states(qapp):
-    from metascrub.gui.pages import VerifyPage
+    from audio_scrub.gui.pages import VerifyPage
     page = VerifyPage(lambda: "/tmp")
     page._on_results([FileResult(path="a.mp3", format="mp3", entries=[])])
     assert page.badge.objectName() == "badgeOk"
@@ -125,13 +125,13 @@ def test_verify_badge_states(qapp):
 
 
 def test_gui_entrypoint_imports(qapp):
-    from metascrub.gui import app
+    from audio_scrub.gui import app
     assert callable(app.main)
 def test_places_discovery(qapp):
     import os
     from pathlib import Path
 
-    from metascrub.gui.places import mounted_places
+    from audio_scrub.gui.places import mounted_places
     places = mounted_places()
     assert places, "expected at least Home"
     assert places[0].path == str(Path.home())
@@ -139,7 +139,7 @@ def test_places_discovery(qapp):
 
 
 def test_places_menu_populates_and_selects(qapp):
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui.main_window import MainWindow
     w = MainWindow()
     w._fill_places()
     actions = w.places_menu.actions()
@@ -151,7 +151,7 @@ def test_places_menu_populates_and_selects(qapp):
     assert w.path_edit.text() == str(Path.home())
     w.close()
 def test_eight_themes_render(qapp):
-    from metascrub.gui import theme
+    from audio_scrub.gui import theme
     names = theme.theme_names()
     assert len(names) == 8  # 7 accent colors + slate/anthracite
     assert "slate" in names and "tidal" in names
@@ -166,8 +166,8 @@ def test_eight_themes_render(qapp):
 def test_theme_picker_switches_and_persists(qapp):
     from PySide6.QtWidgets import QApplication
 
-    from metascrub.gui import theme
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui import theme
+    from audio_scrub.gui.main_window import MainWindow
     w = MainWindow()
     assert w.theme_combo.count() == 8
     idx = w.theme_combo.findData("slate")
@@ -181,7 +181,7 @@ def test_theme_picker_switches_and_persists(qapp):
     w._settings.remove("theme")
     w.close()
 def test_tutorial_dialog_flow(qapp):
-    from metascrub.gui.wizard import PAGES, TutorialDialog
+    from audio_scrub.gui.wizard import PAGES, TutorialDialog
     dlg = TutorialDialog()
     assert dlg._page == 0
     assert not dlg.back_btn.isEnabled()
@@ -199,10 +199,10 @@ def test_tutorial_first_launch_and_reopen(qapp, monkeypatch):
     from PySide6.QtCore import QSettings
     from PySide6.QtTest import QTest
 
-    from metascrub.gui import main_window as mw_mod
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui import main_window as mw_mod
+    from audio_scrub.gui.main_window import MainWindow
 
-    settings = QSettings("metascrub", "metascrub")
+    settings = QSettings("audio-scrub", "audio-scrub")
     settings.remove("tutorial_seen")
 
     opened = []
@@ -228,7 +228,7 @@ def test_tutorial_first_launch_and_reopen(qapp, monkeypatch):
     w2.close()
     settings.remove("tutorial_seen")
 def test_scan_uses_clean_form_policy(qapp):
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui.main_window import MainWindow
     w = MainWindow()
     scan, clean = w.pages[0], w.pages[1]
     clean.artist.setText("Example Artist")
@@ -242,9 +242,9 @@ def test_auto_clean_end_to_end(qapp, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QMessageBox
 
     from conftest import make_wav
-    from metascrub import scanner
-    from metascrub.gui.main_window import MainWindow
-    from metascrub.policy import Policy
+    from audio_scrub import scanner
+    from audio_scrub.gui.main_window import MainWindow
+    from audio_scrub.policy import Policy
 
     make_wav(tmp_path / "Example Records - [DNB] - Neon Skyline (2026).wav",
              info={"ICMT": "made with suno; id=x", "ISFT": "Lavf60.16.100"})
@@ -282,9 +282,9 @@ def test_chained_worker_starts_retire_previous_safely(qapp, tmp_path):
     from PySide6.QtTest import QTest
 
     from conftest import make_wav
-    from metascrub import scanner
-    from metascrub.gui.pages import ScanPage
-    from metascrub.gui.workers import Worker
+    from audio_scrub import scanner
+    from audio_scrub.gui.pages import ScanPage
+    from audio_scrub.gui.workers import Worker
 
     make_wav(tmp_path / "Example Records - [DNB] - Neon Skyline (2026).wav",
              info={"ICMT": "made with suno; id=x"})
@@ -311,7 +311,7 @@ def test_chained_worker_starts_retire_previous_safely(qapp, tmp_path):
 
 
 def test_progress_caption_lives_on_label(qapp):
-    from metascrub.gui.pages import ScanPage
+    from audio_scrub.gui.pages import ScanPage
     page = ScanPage(lambda: "/tmp")
     assert not page.progress.isTextVisible()  # bar shows fill only
     assert page.progress_label.objectName() == "progress"
@@ -323,7 +323,7 @@ def test_progress_caption_lives_on_label(qapp):
 def test_long_paths_do_not_expand_window(qapp):
     from PySide6.QtWidgets import QSizePolicy
 
-    from metascrub.gui.main_window import MainWindow
+    from audio_scrub.gui.main_window import MainWindow
     w = MainWindow()
     w.resize(1180, 780)
     w.show()
@@ -338,7 +338,7 @@ def test_long_paths_do_not_expand_window(qapp):
     assert w.width() <= 1180, "window must not grow to fit long captions"
     w.close()
 def test_clean_page_evict_and_signatures(qapp):
-    from metascrub.gui.pages import CleanPage
+    from audio_scrub.gui.pages import CleanPage
     page = CleanPage(lambda: "/tmp")
     assert page.evict_cb.isChecked() is False  # non-destructive default
     page.evict_cb.setChecked(True)

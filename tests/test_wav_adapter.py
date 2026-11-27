@@ -1,8 +1,8 @@
 import struct
 
-from metascrub.formats import Derived
-from metascrub.formats.wav import WAVAdapter, _parse_chunks
-from metascrub.policy import Credits, Policy
+from audio_scrub.formats import Derived
+from audio_scrub.formats.wav import WAVAdapter, _parse_chunks
+from audio_scrub.policy import Credits, Policy
 
 from conftest import make_wav
 
@@ -107,8 +107,8 @@ def test_inspect_marks_c2pa_as_strip(wav_dirty):
     assert by_key["chunk:data"] == "keep"
 def test_evict_unset_credits_wav(tmp_path):
     from conftest import make_wav
-    from metascrub.scanner import clean, scan
-    from metascrub.policy import Policy
+    from audio_scrub.scanner import clean, scan
+    from audio_scrub.policy import Policy
 
     make_wav(tmp_path / "a.wav",
              info={"IART": "aiuser42", "ICMT": "made with suno"})

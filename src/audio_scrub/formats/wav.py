@@ -198,7 +198,7 @@ class WAVAdapter(FormatAdapter):
             cid: _sha(body) for cid, body in chunks if cid in (b"fmt ", b"data")
         }
         blob = self._assemble(new_chunks)
-        tmp = path + ".metascrub.tmp"
+        tmp = path + ".audio-scrub.tmp"
         with open(tmp, "wb") as fh:
             fh.write(blob)
         audio_after = {
