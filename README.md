@@ -70,6 +70,40 @@ pip install .[gui]     # with the desktop GUI (PySide6)
 Requires Python ≥ 3.9 and [mutagen](https://mutagen.readthedocs.io/).
 YAML policies additionally need `pip install .[yaml]`.
 
+## Uninstall
+
+### 🪟 Windows
+
+Uninstall via **Settings → Apps → Installed apps** (select *audio-scrub*), or
+run the Inno Setup uninstaller (`Uninstall audio-scrub.exe`) in the install
+folder. The portable CLI `.zip` is self-contained — just delete the extracted
+folder.
+
+### 🍎 macOS
+
+Drag **audio-scrub** out of **Applications** to the Trash. The portable CLI
+`.tar.gz` is self-contained — just delete the extracted folder.
+
+### 🐧 Linux
+
+| Format | Uninstall |
+| --- | --- |
+| Debian / Ubuntu / Mint (`.deb`) | `sudo apt remove audio-scrub` (or `sudo dpkg -r audio-scrub`) |
+| Fedora / RHEL / openSUSE (`.rpm`) | `sudo dnf remove audio-scrub` |
+| Arch / Manjaro (PKGBUILD) | `sudo pacman -R audio-scrub` |
+| NixOS / Nix (flake) | `nix profile remove audio-scrub` (list entries with `nix profile list`) |
+| Flatpak | `flatpak uninstall com.vanguardarts.AudioScrub` |
+| AppImage | delete the `.AppImage` file |
+| Portable (`./install.sh`) | `./uninstall.sh` |
+
+### pip / pipx
+
+```bash
+pipx uninstall audio-scrub     # if installed with pipx
+pip uninstall audio-scrub      # if installed with pip
+```
+
+
 ## Quickstart
 
 ```bash
