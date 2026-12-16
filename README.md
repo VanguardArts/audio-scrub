@@ -26,6 +26,15 @@ verify → prove nothing revealing remains (exit 1 if it does — CI-friendly)
 
 ## Install
 
+> **The latest release (0.7.0) still uses this app's earlier name, `metascrub`.**
+> Its files are called `metascrub-*`, and it installs the commands `metascrub`
+> and `metascrub-gui` and the package `metascrub`. Use those names in place of
+> `audio-scrub` below. To get the `audio-scrub` name today, install from source.
+>
+> It shares that package name with the separate
+> [Metascrub](https://github.com/VanguardArts/metascrub) app, so do not install
+> both from packages.
+
 ### Installers (no Python needed)
 
 Grab the package for your platform from
@@ -48,9 +57,9 @@ Native (noarch) packages are also available for every major distro family:
 | Distro family | Format | Install |
 |---|---|---|
 | Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install audio-scrub-*.rpm` |
-| Arch / Manjaro | `PKGBUILD` | `pacman -U audio-scrub-*.pkg.tar.zst` |
+| Arch / Manjaro | `PKGBUILD` | build with `makepkg`, then `sudo pacman -U audio-scrub-*.pkg.tar.zst` |
 | NixOS / Nix | flake | `nix profile install github:VanguardArts/audio-scrub` |
-| Any distro | Flatpak | `flatpak install com.vanguardarts.AudioScrub` |
+| Any distro | Flatpak | build with `make flatpak` (not attached to releases) |
 | Any Linux (no root) | portable | `./install.sh` (installs to `~/.local`) |
 
 Build them from source with `make rpm`, `make flatpak`, or `make icons` (see `Makefile`).
@@ -265,9 +274,11 @@ the copyright status of a work. You are responsible for how you use it.
 
 ## License
 
-MIT © 2026 audio-scrub contributors.
+[MIT](LICENSE) © 2026 [Vanguard Arts SRL](https://vanguardarts.vip/).
 
 ## Vanguard Arts
 
+Audio Scrub is made by **Vanguard Arts SRL**.
+
 - **Website:** https://vanguardarts.vip/
-- **Support:** [https://vanguardarts.vip/contact](https://vanguardarts.vip/contact)
+- **Contact and support:** https://vanguardarts.vip/contact
