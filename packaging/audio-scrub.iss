@@ -8,7 +8,7 @@
 AppId={{7E6A9C2E-3F0B-4A1D-9E2C-5B8F1A6D4C70}
 AppName=Audio Scrub
 AppVersion={#AppVersion}
-AppPublisher=audio-scrub contributors
+AppPublisher=Vanguard Arts SRL
 AppPublisherURL=https://github.com/VanguardArts/audio-scrub
 AppSupportURL=https://github.com/VanguardArts/audio-scrub/issues
 DefaultDirName={autopf}\audio-scrub

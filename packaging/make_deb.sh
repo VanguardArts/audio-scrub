@@ -28,7 +28,7 @@ Section: sound
 Priority: optional
 Architecture: amd64
 Installed-Size: $SIZE
-Maintainer: audio-scrub contributors <https://github.com/VanguardArts/audio-scrub>
+Maintainer: Vanguard Arts SRL <https://vanguardarts.vip/>
 Homepage: https://github.com/VanguardArts/audio-scrub
 Description: Byte-safe audio metadata hygiene (CLI + GUI)
  Inspect, strip and normalize audio metadata (comments, lyrics, C2PA

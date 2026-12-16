@@ -3,13 +3,13 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-VERSION="${VERSION:-0.7.0}"
+VERSION="${VERSION:-0.8.0}"
 TOPDIR="build/rpm"
 
 rm -rf "$TOPDIR"
 mkdir -p "$TOPDIR"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 
-SRC="build/rpm-src/audio_scrub-$VERSION"
+SRC="build/rpm-src/audio-scrub-$VERSION"
 rm -rf "build/rpm-src"
 mkdir -p "$SRC"
 cp -r src packaging LICENSE README.md pyproject.toml "$SRC/"

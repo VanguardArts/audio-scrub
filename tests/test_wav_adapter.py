@@ -1,5 +1,7 @@
 import struct
 
+import pytest
+
 from audio_scrub.formats import Derived
 from audio_scrub.formats.wav import WAVAdapter, _parse_chunks
 from audio_scrub.policy import Credits, Policy
@@ -118,3 +120,70 @@ def test_evict_unset_credits_wav(tmp_path):
     keys = {e.key for e in scan(str(tmp_path), pol)[0].entries}
     assert "INFO:IART" not in keys  # evicted although no replacement was set
     assert "INFO:ICMT" not in keys  # strip list still applies
+
+
+# -- ID3 tags embedded in a WAV ------------------------------------------------
+
+def _id3_wav(tmp_path, cid=b"id3 ", body=None):
+    from conftest import make_mp3, make_wav
+
+    if body is None:
+        body = make_mp3(tmp_path / "tag.mp3").read_bytes()
+    folder = tmp_path / "wavs"
+    folder.mkdir()
+    make_wav(folder / "Song.wav", c2pa=False, extra_chunks=[(cid, body)])
+    return folder
+
+
+@pytest.mark.parametrize("cid", [b"id3 ", b"ID3 "])
+def test_embedded_id3_is_cleaned(tmp_path, cid):
+    from mutagen.wave import WAVE
+
+    from audio_scrub.formats.wav import _parse_chunks
+    from audio_scrub.scanner import clean, scan, verify
+
+    folder = _id3_wav(tmp_path, cid)
+    song = folder / "Song.wav"
+    audio = dict(_parse_chunks(song.read_bytes()))[b"data"]
+    actions = {e.key: e.action for e in scan(str(folder), Policy())[0].entries}
+    assert actions["ID3:COMM::eng"] == "strip"
+    assert actions["ID3:TPE1"] == "keep"
+    assert verify(str(folder), Policy())[0].entries
+
+    clean(str(folder), Policy(), dry_run=False)
+    data = song.read_bytes()
+    assert b"suno" not in data and b"c2pa" not in data and b"APIC" not in data
+    assert dict(_parse_chunks(data))[b"data"] == audio
+    assert not verify(str(folder), Policy())[0].entries
+    if cid == b"id3 ":
+        assert str(WAVE(song).tags["TPE1"]) == "aiuser42"
+
+
+def test_new_credits_replace_embedded_id3_credits(tmp_path):
+    from audio_scrub.scanner import clean
+
+    folder = _id3_wav(tmp_path)
+    policy = Policy()
+    policy.credits.artist = "Real Artist"
+    clean(str(folder), policy, dry_run=False)
+    data = (folder / "Song.wav").read_bytes()
+    assert b"aiuser42" not in data and b"Real Artist" in data
+
+
+def test_unreadable_id3_chunk_is_removed(tmp_path):
+    from audio_scrub.scanner import clean
+
+    folder = _id3_wav(tmp_path, body=b"not a tag, made with suno")
+    clean(str(folder), Policy(), dry_run=False)
+    assert b"suno" not in (folder / "Song.wav").read_bytes()
+
+
+def test_verify_reports_signatures_in_other_chunks(tmp_path):
+    from audio_scrub.scanner import verify
+
+    folder = _id3_wav(tmp_path, cid=b"bext", body=b"Made with Suno")
+    assert verify(str(folder), Policy())[0].entries
+    (folder / "Song.wav").unlink()
+    folder.rmdir()
+    folder = _id3_wav(tmp_path, cid=b"bext", body=b"Stereo audio mixdown")
+    assert not verify(str(folder), Policy())[0].entries
