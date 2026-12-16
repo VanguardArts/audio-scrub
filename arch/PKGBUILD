@@ -1,6 +1,6 @@
 # Maintainer: Vanguard Arts SRL <https://vanguardarts.vip/>
 pkgname=audio-scrub
-pkgver=0.7.0
+pkgver=0.8.0
 pkgrel=1
 pkgdesc="Byte-safe audio metadata hygiene (CLI + GUI)"
 arch=('any')
@@ -13,7 +13,7 @@ sha256sums=('SKIP')
 
 package() {
     cd "$srcdir/$pkgname-$pkgver"
-    install -dm755 "$pkgdir/usr/lib/audio-scrub"
+    install -dm755 "$pkgdir/usr/lib/audio-scrub" "$pkgdir/usr/bin"
     cp -r src/audio_scrub "$pkgdir/usr/lib/audio-scrub/audio_scrub"
     cp packaging/cli_main.py packaging/gui_main.py "$pkgdir/usr/lib/audio-scrub/"
 

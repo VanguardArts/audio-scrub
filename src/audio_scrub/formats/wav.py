@@ -1,8 +1,8 @@
 """WAV adapter — binary RIFF chunk rewriting.
 
 WAV stores metadata in a ``LIST``/``INFO`` chunk, and newer generators embed a
-``C2PA`` provenance-manifest chunk. Neither is touched by generic ID3 tooling,
-so this adapter parses and rewrites the chunk list directly.
+``C2PA`` provenance-manifest chunk. Some tools also embed a whole ID3v2 tag in
+an ``id3 `` chunk; its frames follow the same strip rules as an MP3's.
 
 Safety guarantees:
   * ``fmt `` / ``data`` and any unknown chunks are copied byte-for-byte;
@@ -14,13 +14,18 @@ Safety guarantees:
 from __future__ import annotations
 
 import hashlib
+import io
 import os
+import re
 import struct
 from typing import List, Optional, Tuple
+
+from mutagen.id3 import ID3
 
 from ..policy import Policy
 from ..report import FileResult, TagEntry, preview
 from .base import Derived, FormatAdapter
+from .mp3 import is_strip_frame, preview_frame
 
 # Canonical display order for INFO fields written by clean().
 _FIELD_ORDER = ["INAM", "IART", "IPRD", "ICRD", "IGNR", "ICOP", "IENG"]
@@ -65,6 +70,36 @@ def _build_info(fields: List[Tuple[str, str]]) -> bytes:
     return b"INFO" + b"".join(_info_field(c, v) for c, v in fields)
 
 
+def _is_id3(cid: bytes) -> bool:
+    return cid.strip(b"\x00 ").lower() == b"id3"
+
+
+def _parse_id3(body: bytes) -> Optional[ID3]:
+    """The tag in an ``id3 `` chunk, or None if it cannot be read."""
+    try:
+        return ID3(io.BytesIO(body))
+    except Exception:
+        return None
+
+
+def _build_id3(tags: ID3) -> bytes:
+    # Frames mutagen cannot interpret cannot be checked, so do not keep them.
+    tags.unknown_frames = []
+    out = io.BytesIO()
+    tags.save(out, v1=0, v2_version=4, padding=lambda info: 0)
+    return out.getvalue()
+
+
+def _signature_in(body: bytes, policy: Policy) -> Optional[str]:
+    """First provenance signature in a chunk that is copied as it is."""
+    text = body.decode("latin-1").lower()
+    for sig in policy.signatures():
+        # Whole-word start, so that "udio" does not match "audio".
+        if re.search(r"(?<![a-z0-9])" + re.escape(sig), text):
+            return sig
+    return None
+
+
 def _sha(body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
 
@@ -93,6 +128,22 @@ class WAVAdapter(FormatAdapter):
                     result.entries.append(
                         TagEntry(f"INFO:{code}", preview(text), action, "tag")
                     )
+            elif _is_id3(cid):
+                tags = _parse_id3(body)
+                if tags is None:
+                    result.entries.append(
+                        TagEntry("chunk:id3", f"unreadable tag ({len(body)} bytes)", "strip", "tag")
+                    )
+                    continue
+                for key in sorted(tags.keys()):
+                    value = preview_frame(tags[key])
+                    if is_strip_frame(key, policy):
+                        action = "strip"
+                    elif policy.matches_signature(value):
+                        action = "flag"
+                    else:
+                        action = "keep"
+                    result.entries.append(TagEntry(f"ID3:{key}", value, action, "tag"))
             elif cid in (b"LIST",):
                 result.entries.append(
                     TagEntry(f"chunk:{cid.decode('latin-1')}", f"{len(body)} bytes", "keep", "audio")
@@ -102,8 +153,13 @@ class WAVAdapter(FormatAdapter):
                     or cid.decode("latin-1") in policy.strip_riff_chunks
                 action = "strip" if strip else "keep"
                 kind = "provenance" if strip else "audio"
+                value = f"{len(body)} bytes"
+                if not strip and cid not in (b"fmt ", b"data"):
+                    sig = _signature_in(body, policy)
+                    if sig:
+                        action, value = "flag", f"{value}, contains '{sig}'"
                 result.entries.append(
-                    TagEntry(f"chunk:{cid.decode('latin-1')}", f"{len(body)} bytes", action, kind)
+                    TagEntry(f"chunk:{cid.decode('latin-1')}", value, action, kind)
                 )
         return result
 
@@ -143,6 +199,16 @@ class WAVAdapter(FormatAdapter):
             # evict stale credit fields even without a replacement value
             credit_codes |= {"IART", "IPRD", "ICRD", "ICOP", "IENG"}
 
+        # The same credits inside an embedded ID3 tag would contradict INFO.
+        id3_credits = {
+            frame for frame, value in (
+                ("TIT2", policy.titles.enabled and derived.title),
+                ("TPE1", c.artist), ("TPE2", c.album_artist or c.artist),
+                ("TALB", derived.album), ("TDRC", c.year), ("TCON", derived.genre),
+                ("TCOP", c.copyright), ("TCOM", c.composer), ("TPUB", c.label),
+            ) if value or (policy.remove_unset_credits and frame not in ("TIT2", "TCON"))
+        }
+
         new_chunks: List[Tuple[bytes, bytes]] = []
         list_seen = False
         for cid, body in chunks:
@@ -171,6 +237,24 @@ class WAVAdapter(FormatAdapter):
                     result.entries.append(TagEntry(f"INFO:{code}", preview(text), "set", "tag"))
                 if merged:
                     new_chunks.append((b"LIST", _build_info(merged)))
+                continue
+            if _is_id3(cid):
+                tags = _parse_id3(body)
+                if tags is None:
+                    result.entries.append(
+                        TagEntry("chunk:id3", f"unreadable tag ({len(body)} bytes)", "strip", "tag")
+                    )
+                    continue
+                for key in sorted(tags.keys()):
+                    strip = is_strip_frame(key, policy) or key in id3_credits
+                    result.entries.append(
+                        TagEntry(f"ID3:{key}", preview_frame(tags[key]),
+                                 "strip" if strip else "keep", "tag")
+                    )
+                    if strip:
+                        del tags[key]
+                if tags:
+                    new_chunks.append((cid, _build_id3(tags)))
                 continue
             new_chunks.append((cid, body))
 

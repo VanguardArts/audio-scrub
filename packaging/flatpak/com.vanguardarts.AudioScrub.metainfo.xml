@@ -14,6 +14,7 @@
   </description>
   <launchable type="desktop-id">com.vanguardarts.AudioScrub.desktop</launchable>
   <releases>
+    <release version="0.8.0" date="2026-12-17"/>
     <release version="0.7.0" date="2026-11-21"/>
   </releases>
 </component>

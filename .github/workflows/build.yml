@@ -177,8 +177,14 @@ jobs:
           pattern: audio-scrub-*
           merge-multiple: true
 
+      - name: Take the release notes from the changelog
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## \[/{p=index($0,"["v"]")} p && !/^## \[/' CHANGELOG.md > notes.md
+          test -s notes.md
+
       - uses: softprops/action-gh-release@v2
         with:
+          body_path: notes.md
           files: |
             audio-scrub-setup-windows.exe
             audio-scrub-cli-windows.zip
@@ -188,4 +194,4 @@ jobs:
             audio-scrub_*_amd64.deb
             audio-scrub-cli-linux.tar.gz
             build/rpm/RPMS/noarch/*.rpm
-          generate_release_notes: true
+          fail_on_unmatched_files: true

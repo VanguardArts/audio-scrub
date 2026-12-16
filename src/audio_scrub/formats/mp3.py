@@ -21,7 +21,7 @@ from ..report import FileResult, TagEntry, preview
 from .base import Derived, FormatAdapter
 
 
-def _preview_frame(frame) -> str:
+def preview_frame(frame) -> str:
     if isinstance(frame, APIC):
         return f"{frame.mime} ({len(frame.data)} bytes)"
     url = getattr(frame, "url", None)
@@ -38,6 +38,12 @@ def _preview_frame(frame) -> str:
     return preview(str(frame))
 
 
+def is_strip_frame(key: str, policy: Policy) -> bool:
+    if key.startswith("APIC"):
+        return policy.remove_cover_art
+    return any(key.startswith(p) for p in policy.strip_id3_frames)
+
+
 class MP3Adapter(FormatAdapter):
     name = "mp3"
     extensions = (".mp3",)
@@ -48,11 +54,6 @@ class MP3Adapter(FormatAdapter):
         except ID3NoHeaderError:
             return ID3()
 
-    def _is_strip(self, key: str, policy: Policy) -> bool:
-        if key.startswith("APIC"):
-            return policy.remove_cover_art
-        return any(key.startswith(p) for p in policy.strip_id3_frames)
-
     def inspect(self, path: str, relpath: str, policy: Policy) -> FileResult:
         result = FileResult(path=relpath, format=self.name)
         try:
@@ -61,8 +62,8 @@ class MP3Adapter(FormatAdapter):
             result.error = str(exc)
             return result
         for key in sorted(tags.keys()):
-            value = _preview_frame(tags[key])
-            if self._is_strip(key, policy):
+            value = preview_frame(tags[key])
+            if is_strip_frame(key, policy):
                 action = "strip"
             elif policy.matches_signature(value):
                 action = "flag"  # kept by clean, but verify hunts it
@@ -106,14 +107,14 @@ class MP3Adapter(FormatAdapter):
         to_set = [(fid, cls, v) for fid, cls, v in to_set if v is not None]
 
         for key in list(tags.keys()):
-            if self._is_strip(key, policy) or key in replace_ids:
+            if is_strip_frame(key, policy) or key in replace_ids:
                 result.entries.append(
-                    TagEntry(key, _preview_frame(tags[key]), "strip", "tag")
+                    TagEntry(key, preview_frame(tags[key]), "strip", "tag")
                 )
                 del tags[key]
             else:
                 result.entries.append(
-                    TagEntry(key, _preview_frame(tags[key]), "keep", "tag")
+                    TagEntry(key, preview_frame(tags[key]), "keep", "tag")
                 )
 
         for frame_id, cls, value in to_set:

@@ -26,14 +26,11 @@ verify → prove nothing revealing remains (exit 1 if it does — CI-friendly)
 
 ## Install
 
-> **The latest release (0.7.0) still uses this app's earlier name, `metascrub`.**
-> Its files are called `metascrub-*`, and it installs the commands `metascrub`
-> and `metascrub-gui` and the package `metascrub`. Use those names in place of
-> `audio-scrub` below. To get the `audio-scrub` name today, install from source.
->
-> It shares that package name with the separate
-> [Metascrub](https://github.com/VanguardArts/metascrub) app, so do not install
-> both from packages.
+> **Coming from 0.7.0 or earlier?** This app used to be called `metascrub`. Remove
+> that version first (`sudo apt remove metascrub`, `sudo dnf remove metascrub`,
+> or delete the app), then install this one. The command is now `audio-scrub`.
+> The separate [Metascrub](https://github.com/VanguardArts/metascrub) app now
+> uses the old name.
 
 ### Installers (no Python needed)
 
@@ -44,7 +41,7 @@ Grab the package for your platform from
 |----------|---------|----------|
 | Windows  | `audio-scrub-setup-windows.exe` — Inno Setup wizard | GUI + CLI |
 | macOS    | `audio-scrub-gui-macos.dmg` — drag to Applications | GUI app |
-| Linux    | `audio-scrub_<version>_amd64.deb` — `sudo dpkg -i …` | GUI + CLI |
+| Linux    | `audio-scrub_<version>_amd64.deb` — `sudo apt install ./audio-scrub_*_amd64.deb` | GUI + CLI |
 | Linux    | `audio-scrub-gui-linux.AppImage` — portable, any distro | GUI |
 
 Portable CLI-only archives (`audio-scrub-cli-{linux,macos}.tar.gz`,
@@ -56,7 +53,7 @@ Native (noarch) packages are also available for every major distro family:
 
 | Distro family | Format | Install |
 |---|---|---|
-| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install audio-scrub-*.rpm` |
+| Fedora / RHEL / openSUSE | `.rpm` | `sudo dnf install ./audio-scrub-*.rpm` |
 | Arch / Manjaro | `PKGBUILD` | build with `makepkg`, then `sudo pacman -U audio-scrub-*.pkg.tar.zst` |
 | NixOS / Nix | flake | `nix profile install github:VanguardArts/audio-scrub` |
 | Any distro | Flatpak | build with `make flatpak` (not attached to releases) |
@@ -238,7 +235,11 @@ entirely instead of being flagged.
 
 * Parses the RIFF chunk list directly — handles `LIST`/`INFO` **and** the
   `C2PA` provenance chunk most tools miss.
-* `fmt `, `data` and unknown chunks are copied **byte-for-byte**; audio is
+* An ID3v2 tag embedded in an `id3 ` chunk is cleaned with the same rules as an
+  MP3's tag. If the tag cannot be read, the whole chunk is removed.
+* Other chunks that contain a provenance signature are kept but flagged, and
+  make Verify fail.
+* `fmt `, `data` and other chunks are copied **byte-for-byte**; audio is
   never transcoded.
 * Writes are atomic (`*.audio-scrub.tmp` → rename), and after every write the
   audio chunks are re-hashed and compared to the original. On any mismatch the
